@@ -12,5 +12,14 @@ module.exports = defineConfig({
       jwtSecret: process.env.JWT_SECRET || "supersecret",
       cookieSecret: process.env.COOKIE_SECRET || "supersecret",
     }
-  }
+  },
+  modules: [
+    {
+      resolve: "./modules/tenant",
+      key: "tenant",
+      definition: {
+        isQueryable: true
+      }
+    }
+  ]
 })
