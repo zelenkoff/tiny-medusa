@@ -1,21 +1,24 @@
-import { createProductsWorkflow } from "@medusajs/medusa/core-flows"
+import { createProductsWorkflow } from "@medusajs/medusa/core-flows";
 import {
   AuthenticatedMedusaRequest,
   MedusaResponse,
   refetchEntity,
-} from "@medusajs/framework/http"
-import { AdditionalData, HttpTypes } from "@medusajs/framework/types"
-import { getTenantContext } from "../../../utils/get-tenant-context"
-import ProductTenantLink from "../../../links/product-tenant"
+} from "@medusajs/framework/http";
+import { AdditionalData, HttpTypes } from "@medusajs/framework/types";
+import { getTenantContext } from "../../../utils/get-tenant-context";
+import ProductTenantLink from "../../../links/product-tenant";
 
 export const GET = async (
   req: AuthenticatedMedusaRequest,
   res: MedusaResponse
 ) => {
-  const { isSuperAdmin, tenantId } = getTenantContext(req)
-  const query = req.scope.resolve("query")
+  const { isSuperAdmin, tenantId } = getTenantContext(req);
+  const query = req.scope.resolve("query");
 
-  let data
+  console.log("isSuperAdmin", isSuperAdmin);
+  console.log("tenantId", tenantId);
+
+  let data;
 
   if (!isSuperAdmin && tenantId) {
     // For tenant admins: query the link table to get products linked to their tenant
@@ -34,18 +37,23 @@ export const GET = async (
             )
           : {}),
       },
-    })
+    });
 
     // Extract just the product data from the link results
-    data = linkData.data?.map((item: any) => item.product) || []
+    data = linkData.data?.map((item: any) => item.product) || [];
   } else {
     // For super admins: query all products directly
     const result = await query.graph({
       entity: "product",
-      fields: req.queryConfig?.fields || ["id", "title", "status", "created_at"],
+      fields: req.queryConfig?.fields || [
+        "id",
+        "title",
+        "status",
+        "created_at",
+      ],
       filters: req.validatedQuery || {},
-    })
-    data = result.data
+    });
+    data = result.data;
   }
 
   res.json({
@@ -54,8 +62,8 @@ export const GET = async (
       is_super_admin: isSuperAdmin,
       tenant_id: tenantId,
     },
-  })
-}
+  });
+};
 
 export const POST = async (
   req: AuthenticatedMedusaRequest<
@@ -63,16 +71,16 @@ export const POST = async (
   >,
   res: MedusaResponse<HttpTypes.AdminProductResponse>
 ) => {
-  const { isSuperAdmin, tenantId } = getTenantContext(req)
+  const { isSuperAdmin, tenantId } = getTenantContext(req);
 
   // For tenant admins, ensure they have a tenant ID
   if (!isSuperAdmin && !tenantId) {
     return res.status(400).json({
       error: "Tenant admins must have a valid tenant ID",
-    })
+    });
   }
 
-  const { additional_data, ...products } = req.body || {}
+  const { additional_data, ...products } = req.body || {};
 
   const { result } = await createProductsWorkflow(req.scope).run({
     input: {
@@ -82,14 +90,14 @@ export const POST = async (
         ...(tenantId && { tenant_id: tenantId }),
       },
     },
-  })
+  });
 
   const product = await refetchEntity({
     entity: "product",
     idOrFilter: result[0].id,
     scope: req.scope,
     fields: req.queryConfig?.fields || ["id", "title", "status", "created_at"],
-  })
+  });
 
-  res.status(200).json({ product })
-}
+  res.status(200).json({ product });
+};

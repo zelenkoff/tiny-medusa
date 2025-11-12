@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading { display: none; }
+        .loading.active { display: block; }
+        .content { display: none; }
+        .content.active { display: block; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Login Form -->
+    <div id="loginForm" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8">
+            <div>
+                <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                    🏢 Tenant Admin Login
+                </h2>
+            </div>
+            <form class="mt-8 space-y-6" onsubmit="handleLogin(event)">
+                <div>
+                    <label for="email" class="sr-only">Email address</label>
+                    <input id="email" name="email" type="email" required
+                           class="relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                           placeholder="Email address">
+                </div>
+                <div>
+                    <label for="password" class="sr-only">Password</label>
+                    <input id="password" name="password" type="password" required
+                           class="relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                           placeholder="Password">
+                </div>
+                <div>
+                    <button type="submit"
+                            class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                        Sign in
+                    </button>
+                </div>
+                <div id="loginError" class="text-red-600 text-sm text-center hidden"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="content">
+        <!-- Header -->
+        <header class="bg-white shadow">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-3xl font-bold text-gray-900">🏢 Tenant Dashboard</h1>
+                    <div class="flex items-center space-x-4">
+                        <span id="tenantInfo" class="text-sm text-gray-600"></span>
+                        <button onclick="handleLogout()"
+                                class="bg-red-600 text-white px-4 py-2 rounded-md text-sm hover:bg-red-700">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="bg-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex space-x-8">
+                    <button onclick="showSection('overview')"
+                            class="nav-btn text-white px-3 py-4 text-sm font-medium hover:bg-gray-700">
+                        📊 Overview
+                    </button>
+                    <button onclick="showSection('products')"
+                            class="nav-btn text-gray-300 px-3 py-4 text-sm font-medium hover:text-white hover:bg-gray-700">
+                        📦 Products
+                    </button>
+                    <button onclick="showSection('orders')"
+                            class="nav-btn text-gray-300 px-3 py-4 text-sm font-medium hover:text-white hover:bg-gray-700">
+                        🛒 Orders
+                    </button>
+                    <button onclick="showSection('customers')"
+                            class="nav-btn text-gray-300 px-3 py-4 text-sm font-medium hover:text-white hover:bg-gray-700">
+                        👥 Customers
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <!-- Overview Section -->
+            <div id="overview-section" class="dashboard-section">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <span class="text-2xl">📦</span>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Products</dt>
+                                        <dd class="text-lg font-medium text-gray-900" id="products-count">-</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <span class="text-2xl">🛒</span>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Orders</dt>
+                                        <dd class="text-lg font-medium text-gray-900" id="orders-count">-</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <span class="text-2xl">👥</span>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Customers</dt>
+                                        <dd class="text-lg font-medium text-gray-900" id="customers-count">-</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <span class="text-2xl">💰</span>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Revenue</dt>
+                                        <dd class="text-lg font-medium text-gray-900" id="revenue">$0.00</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div id="products-section" class="dashboard-section hidden">
+                <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Products</h3>
+                        <div id="products-table">Loading products...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="orders-section" class="dashboard-section hidden">
+                <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Orders</h3>
+                        <div id="orders-table">Loading orders...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Section -->
+            <div id="customers-section" class="dashboard-section hidden">
+                <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Customers</h3>
+                        <div id="customers-table">Loading customers...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let authToken = null;
+        let tenantId = null;
+
+        // Check if user is already logged in
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('tenantAdminToken');
+            const savedTenantId = localStorage.getItem('tenantId');
+
+            if (token && savedTenantId) {
+                authToken = token;
+                tenantId = savedTenantId;
+                showDashboard();
+            }
+        });
+
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorEl = document.getElementById('loginError');
+
+            errorEl.classList.add('hidden');
+
+            try {
+                const response = await fetch('/tenant-admin/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    authToken = data.token;
+                    tenantId = data.tenant_id;
+
+                    // Save to localStorage
+                    localStorage.setItem('tenantAdminToken', authToken);
+                    localStorage.setItem('tenantId', tenantId);
+                    localStorage.setItem('userEmail', email);
+
+                    showDashboard();
+                } else {
+                    errorEl.textContent = data.error || 'Login failed';
+                    errorEl.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                errorEl.textContent = 'Network error. Please try again.';
+                errorEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            authToken = null;
+            tenantId = null;
+            localStorage.removeItem('tenantAdminToken');
+            localStorage.removeItem('tenantId');
+            localStorage.removeItem('userEmail');
+
+            document.getElementById('loginForm').style.display = 'flex';
+            document.getElementById('dashboard').classList.remove('active');
+
+            // Clear form
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+
+            // Update tenant info
+            const email = localStorage.getItem('userEmail') || 'Tenant Admin';
+            document.getElementById('tenantInfo').textContent = `${email} • Tenant: ${tenantId}`;
+
+            // Load initial data
+            showSection('overview');
+        }
+
+        function showSection(sectionName) {
+            // Update navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-white');
+                btn.classList.add('text-gray-300');
+            });
+            event.target.classList.add('text-white');
+            event.target.classList.remove('text-gray-300');
+
+            // Hide all sections
+            document.querySelectorAll('.dashboard-section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+
+            // Load section data
+            if (sectionName === 'overview') {
+                loadOverviewData();
+            } else if (sectionName === 'products') {
+                loadProducts();
+            } else if (sectionName === 'orders') {
+                loadOrders();
+            } else if (sectionName === 'customers') {
+                loadCustomers();
+            }
+        }
+
+        async function makeAuthenticatedRequest(url) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`,
+                    }
+                });
+
+                if (response.status === 401) {
+                    handleLogout();
+                    return null;
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API request error:', error);
+                return null;
+            }
+        }
+
+        async function loadOverviewData() {
+            const [products, orders, customers] = await Promise.all([
+                makeAuthenticatedRequest('/tenant/products'),
+                makeAuthenticatedRequest('/tenant/orders'),
+                makeAuthenticatedRequest('/tenant/customers')
+            ]);
+
+            if (products) {
+                document.getElementById('products-count').textContent = products.products?.length || 0;
+            }
+
+            if (orders) {
+                document.getElementById('orders-count').textContent = orders.orders?.length || 0;
+
+                const revenue = orders.orders?.reduce((sum, order) => sum + (order.total || 0), 0) || 0;
+                document.getElementById('revenue').textContent = `$${(revenue / 100).toFixed(2)}`;
+            }
+
+            if (customers) {
+                document.getElementById('customers-count').textContent = customers.customers?.length || 0;
+            }
+        }
+
+        async function loadProducts() {
+            const data = await makeAuthenticatedRequest('/tenant/products');
+            const tableEl = document.getElementById('products-table');
+
+            if (!data || !data.products || data.products.length === 0) {
+                tableEl.innerHTML = '<p class="text-gray-500">No products found.</p>';
+                return;
+            }
+
+            const table = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Created</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${data.products.map(product => `
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">${product.title}</div>
+                                        <div class="text-sm text-gray-500">ID: ${product.id}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            ${product.status}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        ${new Date(product.created_at).toLocaleDateString()}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            tableEl.innerHTML = table;
+        }
+
+        async function loadOrders() {
+            const data = await makeAuthenticatedRequest('/tenant/orders');
+            const tableEl = document.getElementById('orders-table');
+
+            if (!data || !data.orders || data.orders.length === 0) {
+                tableEl.innerHTML = '<p class="text-gray-500">No orders found.</p>';
+                return;
+            }
+
+            const table = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${data.orders.map(order => `
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">#${order.id.slice(-8)}</div>
+                                        <div class="text-sm text-gray-500">${new Date(order.created_at).toLocaleDateString()}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">
+                                            ${order.customer ? `${order.customer.first_name} ${order.customer.last_name}` : 'Guest'}
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            ${order.customer?.email || ''}
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                            ${order.status}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                        $${(order.total / 100).toFixed(2)}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            tableEl.innerHTML = table;
+        }
+
+        async function loadCustomers() {
+            const data = await makeAuthenticatedRequest('/tenant/customers');
+            const tableEl = document.getElementById('customers-table');
+
+            if (!data || !data.customers || data.customers.length === 0) {
+                tableEl.innerHTML = '<p class="text-gray-500">No customers found.</p>';
+                return;
+            }
+
+            const table = `
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Account</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${data.customers.map(customer => `
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm font-medium text-gray-900">${customer.first_name} ${customer.last_name}</div>
+                                        <div class="text-sm text-gray-500">${customer.email}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                            customer.has_account ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
+                                        }">
+                                            ${customer.has_account ? 'Registered' : 'Guest'}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        ${new Date(customer.created_at).toLocaleDateString()}
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            tableEl.innerHTML = table;
+        }
+    </script>
+</body>
+</html>

@@ -45,9 +45,9 @@ export const GET = async (
       entryPoint: "customers",
       variables: {
         filters: req.filterableFields,
-        ...req.queryConfig.pagination,
+        ...req.queryConfig?.pagination,
       },
-      fields: req.queryConfig.fields,
+      fields: req.queryConfig?.fields,
     })
 
     const { rows: customers, metadata } = await remoteQuery(query)
